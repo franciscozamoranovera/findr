@@ -146,6 +146,9 @@ export const SearchResults = () => {
                           /* profile_photo here */
                           <img
                             className='rounded-[25px] w-full h-60 sm:h-80 object-cover object-top'
+                            alt={r.full_name ? `Foto de ${r.full_name}` : 'Foto del médico'}
+                            loading='lazy'
+                            decoding='async'
                             src={
                               r.profile_photo ||
                               (r.gender === 1
