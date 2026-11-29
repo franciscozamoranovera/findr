@@ -524,13 +524,13 @@ export const DoctorProfile = () => {
                                 {(doctorData.healthcare_centers && doctorData.healthcare_centers.length > 0) || (doctorData.private_practice_addresses && doctorData.private_practice_addresses.length > 0) ? (
                                     <>
                                         {/* Healthcare centers */}
-                                        {doctorData.healthcare_centers && doctorData.healthcare_centers.map((d, index) => (
+                                        {doctorData.healthcare_centers && doctorData.healthcare_centers.map((d, index) => {
+                                            // Link directo al médico en ese centro (alineado con healthcare_centers por la vista)
+                                            const centerUrls = doctorData.healthcare_center_urls ?? doctorData.healthcare_center_url;
+                                            const url = centerUrls?.[index];
+                                            return (
                                             <a
-                                                href={doctorData.healthcare_center_url && doctorData.healthcare_center_url[index] ?
-                                                    (doctorData.healthcare_center_url[index].startsWith('http') ?
-                                                        doctorData.healthcare_center_url[index] :
-                                                        `https://${doctorData.healthcare_center_url[index]}`)
-                                                    : '#'} //link of the healthcare center
+                                                href={url ? (url.startsWith('http') ? url : `https://${url}`) : '#'} //link of the healthcare center
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className='text-center cursor-pointer rounded-full p-3 bg-[#2D2D2D] text-white no-underline hover:bg-white hover:text-black transition-colors'
@@ -540,7 +540,8 @@ export const DoctorProfile = () => {
                                                     {d}
                                                 </p>
                                             </a>
-                                        ))}
+                                            );
+                                        })}
 
                                         {/* Private Attention */}
                                         {doctorData.private_practice_addresses && doctorData.private_practice_addresses.map((d, index) => (

@@ -6,7 +6,28 @@
 
 import { updateDoctorAvatar } from "../../components/backend/updateDoctorAvatar";
 
+// Comparación en tiempo constante para no filtrar el token por tiempos de respuesta
+function sameToken(received, expected) {
+    if (!received || !expected || received.length !== expected.length) return false
+    let diff = 0
+    for (let i = 0; i < expected.length; i++) diff |= received.charCodeAt(i) ^ expected.charCodeAt(i)
+    return diff === 0
+}
+
 export async function POST(context) {
+    // ========================================
+    // AUTH: solo administradores con ADMIN_API_TOKEN (Authorization: Bearer <token>)
+    // ========================================
+    const adminToken = import.meta.env.ADMIN_API_TOKEN
+    const authHeader = context.request.headers.get('authorization') || ''
+    const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : ''
+    if (!sameToken(bearer, adminToken)) {
+        return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' }
+        })
+    }
+
     console.log('=== UPLOAD AVATAR ENDPOINT ===')
 
     try {
@@ -103,6 +124,7 @@ export async function POST(context) {
 
             const workerResponse = await fetch('https://medicos-cdn.findritchile.workers.dev', {
                 method: 'POST',
+                headers: { 'X-Upload-Token': import.meta.env.WORKER_UPLOAD_TOKEN },
                 body: workerFormData
             })
 
