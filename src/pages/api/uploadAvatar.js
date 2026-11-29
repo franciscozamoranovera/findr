@@ -5,6 +5,7 @@
 */
 
 import { updateDoctorAvatar } from "../../components/backend/updateDoctorAvatar";
+import { optimizeAvatar, AvatarError } from "../../lib/optimizeAvatar";
 
 // Comparación en tiempo constante para no filtrar el token por tiempos de respuesta
 function sameToken(received, expected) {
@@ -115,10 +116,14 @@ export async function POST(context) {
                 })
             }
 
+            // Reducir y normalizar la foto (máx. 600 px, JPEG) antes de subirla
+            const { file: avatar, info } = await optimizeAvatar(file)
+            console.log(`🗜️ Optimizada: ${Math.round(info.inputBytes / 1024)} KB → ${Math.round(info.outputBytes / 1024)} KB (${info.width}x${info.height})`)
+
             // Subir al worker
             console.log('📤 Subiendo a Worker/R2...')
             const workerFormData = new FormData()
-            workerFormData.append('file', file)
+            workerFormData.append('file', avatar)
             workerFormData.append('doctor_id', doctorId)
             workerFormData.append('type', 'avatar')
 
@@ -135,11 +140,14 @@ export async function POST(context) {
             }
 
             const workerData = await workerResponse.json()
-            const publicUrl = workerData.url
 
-            if (!publicUrl) {
+            if (!workerData.url) {
                 throw new Error('Worker no devolvió URL')
             }
+
+            // La foto nueva reemplaza a la anterior en la misma ruta de R2:
+            // ?v= cambia la URL para que la caché de Cloudflare y del navegador no muestre la vieja
+            const publicUrl = `${workerData.url.split('?')[0]}?v=${Date.now()}`
 
             console.log('✅ URL de R2:', publicUrl)
 
@@ -220,7 +228,7 @@ export async function POST(context) {
             success: false,
             error: error.message
         }), {
-            status: 500,
+            status: error instanceof AvatarError ? error.status : 500,
             headers: { 'Content-Type': 'application/json' }
         })
     }
