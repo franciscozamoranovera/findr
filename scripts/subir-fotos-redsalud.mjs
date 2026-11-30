@@ -4,6 +4,7 @@
 // Uso (desde la raíz del proyecto findr_it-astro, en tu terminal):
 //   node scripts/subir-fotos-redsalud.mjs            → prueba con 1 médico (Mauro Rodríguez)
 //   node scripts/subir-fotos-redsalud.mjs --todos    → sube los 53
+//   node scripts/subir-fotos-redsalud.mjs --ids=<uuid>,<uuid>  → sube solo esos
 //
 // Qué hace por cada médico de scripts/fotos-redsalud.json:
 //   1) descarga la foto original desde redsalud.cl
@@ -25,8 +26,13 @@ const tokens = Object.fromEntries(
 const UPLOAD_TOKEN = tokens.WORKER_UPLOAD_TOKEN;
 if (!UPLOAD_TOKEN) throw new Error('Falta WORKER_UPLOAD_TOKEN en .findr-upload-tokens');
 const todos = process.argv.includes('--todos');
+// --ids=uuid1,uuid2 → sube solo esos médicos (por ejemplo, para rehacer algunas fotos)
+const ids = process.argv.find(a => a.startsWith('--ids='))?.slice(6).split(',').filter(Boolean);
 const lista = JSON.parse(await readFile(new URL('./fotos-redsalud.json', import.meta.url), 'utf8'));
-const objetivo = todos ? lista : lista.filter(m => m.id === '20f1e2e1-8f31-47a3-ae4b-84ba2bf04308');
+const objetivo = todos ? lista
+  : ids ? lista.filter(m => ids.includes(m.id))
+  : lista.filter(m => m.id === '20f1e2e1-8f31-47a3-ae4b-84ba2bf04308');
+if (ids && objetivo.length !== ids.length) throw new Error(`--ids: ${ids.length} pedidos, ${objetivo.length} encontrados en fotos-redsalud.json`);
 
 const ok = [], errores = [];
 for (const m of objetivo) {
