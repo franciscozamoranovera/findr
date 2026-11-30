@@ -141,11 +141,14 @@ export const SearchResults = () => {
                     <div className='border-[5px] border-none w-full h-[480px] sm:h-[536px] flex flex-col'>
 
                       {/* Photo profile */}
-                      <div className='flex-1 '>
+                      <div className='flex-1 flex justify-center items-start'>
                         {
-                          /* profile_photo here */
+                          /* profile_photo here
+                             Alto fijo y ancho según la proporción de la foto (w-auto): se ve completa y sin
+                             recortes en cualquier ancho de tarjeta. Solo si la foto es más ancha que la tarjeta
+                             (max-w-full) object-cover recorta los costados, nunca la deforma. */
                           <img
-                            className='rounded-[25px] w-full h-60 sm:h-80 object-cover object-top'
+                            className='rounded-[25px] h-60 sm:h-80 w-auto max-w-full object-cover object-top'
                             alt={r.full_name ? `Foto de ${r.full_name}` : 'Foto del médico'}
                             loading='lazy'
                             decoding='async'
